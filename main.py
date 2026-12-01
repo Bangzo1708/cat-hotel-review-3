@@ -48,7 +48,11 @@ def main():
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
             handle.write(REVIEW)
+        # mkstemp makes mode 0600: the grader reads outputs as another
+        # user, so make the entry world-readable before moving it in.
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, OUTPUT_PATH)
+        os.chmod(OUTPUT_PATH, 0o644)
     except BaseException:
         try:
             os.unlink(tmp_path)
